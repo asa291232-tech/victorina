@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Викторина</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gradient-to-br from-blue-100 via-purple-100 to-pink-100 min-h-screen flex items-center justify-center font-sans">
+  <div class="container mx-auto p-6 max-w-4xl">
+    <!-- Заголовок -->
+    <h1 class="text-4xl font-extrabold text-center mb-8 text-gray-800 drop-shadow-md">Интерактивная викторина</h1>
+
+    <!-- Экран выбора категории -->
+    <div id="category-screen" class="grid gap-6">
+      <h2 class="text-2xl font-semibold text-center text-gray-700 mb-4">Выберите категорию</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <button onclick="startQuiz('history')" class="flex items-center justify-center bg-gradient-to-r from-blue-500 to-blue-700 text-white py-4 px-6 rounded-xl shadow-lg hover:from-blue-600 hover:to-blue-800 transform hover:scale-105 transition-all duration-300">
+          <i class="fas fa-landmark mr-2"></i> История
+        </button>
+        <button onclick="startQuiz('science')" class="flex items-center justify-center bg-gradient-to-r from-green-500 to-green-700 text-white py-4 px-6 rounded-xl shadow-lg hover:from-green-600 hover:to-green-800 transform hover:scale-105 transition-all duration-300">
+          <i class="fas fa-flask mr-2"></i> Наука
+        </button>
+        <button onclick="startQuiz('geography')" class="flex items-center justify-center bg-gradient-to-r from-yellow-500 to-yellow-700 text-white py-4 px-6 rounded-xl shadow-lg hover:from-yellow-600 hover:to-yellow-800 transform hover:scale-105 transition-all duration-300">
+          <i class="fas fa-globe mr-2"></i> География
+        </button>
+        <button onclick="startQuiz('literature')" class="flex items-center justify-center bg-gradient-to-r from-red-500 to-red-700 text-white py-4 px-6 rounded-xl shadow-lg hover:from-red-600 hover:to-red-800 transform hover:scale-105 transition-all duration-300">
+          <i class="fas fa-book mr-2"></i> Литература
+        </button>
+        <button onclick="startQuiz('movies')" class="flex items-center justify-center bg-gradient-to-r from-purple-500 to-purple-700 text-white py-4 px-6 rounded-xl shadow-lg hover:from-purple-600 hover:to-purple-800 transform hover:scale-105 transition-all duration-300">
+          <i class="fas fa-film mr-2"></i> Кино
+        </button>
+      </div>
+    </div>
+
+    <!-- Экран викторины -->
+    <div id="quiz-screen" class="hidden">
+      <h2 id="category-title" class="text-3xl font-semibold text-center text-gray-800 mb-6"></h2>
+      <div class="bg-white p-8 rounded-2xl shadow-xl transform transition-all duration-300">
+        <div class="flex justify-between items-center mb-6">
+          <span id="progress" class="text-lg font-medium text-gray-600"></span>
+          <span class="text-lg font-medium text-gray-600">Счет: <span id="score">0</span>/10</span>
+        </div>
+        <h3 id="question-text" class="text-xl font-medium text-gray-800 mb-6"></h3>
+        <div id="options" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        <button onclick="nextQuestion()" class="bg-gradient-to-r from-blue-500 to-blue-700 text-white py-3 px-6 rounded-xl mt-6 hover:from-blue-600 hover:to-blue-800 transform hover:scale-105 transition-all duration-300 w-full sm:w-auto">Следующий вопрос</button>
+      </div>
+    </div>
+
+    <!-- Экран результатов -->
+    <div id="result-screen" class="hidden">
+      <h2 class="text-3xl font-semibold text-center text-gray-800 mb-6">Результаты</h2>
+      <div class="bg-white p-8 rounded-2xl shadow-xl text-center transform transition-all duration-300">
+        <p id="result-text" class="text-xl font-medium text-gray-800 mb-6"></p>
+        <button onclick="restartQuiz()" class="bg-gradient-to-r from-blue-500 to-blue-700 text-white py-3 px-6 rounded-xl hover:from-blue-600 hover:to-blue-800 transform hover:scale-105 transition-all duration-300">Вернуться к категориям</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = {
+      history: [
+        { question: "В каком году произошла Октябрьская революция?", options: ["1917", "1905", "1921", "1898"], answer: "1917" },
+        { question: "Кто был первым президентом США?", options: ["Авраам Линкольн", "Джордж Вашингтон", "Томас Джефферсон", "Джон Адамс"], answer: "Джордж Вашингтон" },
+        { question: "В каком веке началась Первая мировая война?", options: ["19", "20", "18", "21"], answer: "20" },
+        { question: "Какой город был столицей Российской империи до 1918 года?", options: ["Москва", "Санкт-Петербург", "Киев", "Новгород"], answer: "Санкт-Петербург" },
+        { question: "Кто был императором Франции в начале 19 века?", options: ["Людовик XIV", "Наполеон Бонапарт", "Карл Великий", "Людовик XVI"], answer: "Наполеон Бонапарт" },
+        { question: "В каком году был основан Рим?", options: ["753 до н.э.", "509 до н.э.", "44 до н.э.", "476 н.э."], answer: "753 до н.э." },
+        { question: "Какой документ положил конец Американской революции?", options: ["Декларация независимости", "Конституция США", "Парижский договор", "Билль о правах"], answer: "Парижский договор" },
+        { question: "Кто был первым человеком, ступившим на Луну?", options: ["Юрий Гагарин", "Нил Армстронг", "Базз Олдрин", "Джон Гленн"], answer: "Нил Армстронг" },
+        { question: "В каком году распался СССР?", options: ["1989", "1991", "1990", "1993"], answer: "1991" },
+        { question: "Какое событие ознаменовало начало Второй мировой войны?", options: ["Нападение на Перл-Харбор", "Вторжение в Польшу", "Бомбардировка Хиросимы", "Битва за Сталинград"], answer: "Вторжение в Польшу" }
+      ],
+      science: [
+        { question: "Какой элемент имеет атомный номер 1?", options: ["Гелий", "Водород", "Литий", "Бериллий"], answer: "Водород" },
+        { question: "Что такое H2O?", options: ["Кислород", "Вода", "Углекислый газ", "Метан"], answer: "Вода" },
+        { question: "Как называется ближайшая к Солнцу планета?", options: ["Венера", "Меркурий", "Марс", "Юпитер"], answer: "Меркурий" },
+        { question: "Что измеряет единица Кельвин?", options: ["Температуру", "Давление", "Массу", "Объем"], answer: "Температуру" },
+        { question: "Кто разработал теорию относительности?", options: ["Исаак Ньютон", "Альберт Эйнштейн", "Галилео Галилей", "Никола Тесла"], answer: "Альберт Эйнштейн" },
+        { question: "Какой газ составляет большую часть атмосферы Земли?", options: ["Кислород", "Азот", "Углекислый газ", "Аргон"], answer: "Азот" },
+        { question: "Что такое фотосинтез?", options: ["Процесс дыхания", "Процесс выработки энергии растениями", "Процесс деления клеток", "Процесс испарения воды"], answer: "Процесс выработки энергии растениями" },
+        { question: "Как называется единица измерения силы тока?", options: ["Вольт", "Ампер", "Ом", "Ватт"], answer: "Ампер" },
+        { question: "Какой орган отвечает за перекачку крови в теле человека?", options: ["Легкие", "Печень", "Сердце", "Почки"], answer: "Сердце" },
+        { question: "Что изучает биология?", options: ["Живые организмы", "Звезды", "Химические реакции", "Геологические формации"], answer: "Живые организмы" }
+      ],
+      geography: [
+        { question: "Какая река самая длинная в мире?", options: ["Амазонка", "Нил", "Янцзы", "Миссисипи"], answer: "Амазонка" },
+        { question: "Какой континент самый большой по площади?", options: ["Африка", "Азия", "Австралия", "Европа"], answer: "Азия" },
+        { question: "Какая страна имеет больше всего населения?", options: ["Индия", "Китай", "США", "Индонезия"], answer: "Индия" },
+        { question: "Как называется столица Австралии?", options: ["Сидней", "Мельбурн", "Канберра", "Брисбен"], answer: "Канберра" },
+        { question: "Какой океан самый большой?", options: ["Атлантический", "Индийский", "Тихий", "Северный Ледовитый"], answer: "Тихий" },
+        { question: "Какая гора самая высокая в мире?", options: ["Килиманджаро", "Эверест", "Эльбрус", "Монблан"], answer: "Эверест" },
+        { question: "В какой стране находится город Рио-де-Жанейро?", options: ["Аргентина", "Бразилия", "Чили", "Перу"], answer: "Бразилия" },
+        { question: "Как называется пустыня в Северной Африке?", options: ["Калахари", "Гоби", "Сахара", "Атакама"], answer: "Сахара" },
+        { question: "Какая река протекает через Париж?", options: ["Темза", "Сена", "Рейн", "Дунай"], answer: "Сена" },
+        { question: "Какой континент не имеет постоянного населения?", options: ["Антарктида", "Австралия", "Южная Америка", "Африка"], answer: "Антарктида" }
+      ],
+      literature: [
+        { question: "Кто написал 'Война и мир'?", options: ["Федор Достоевский", "Лев Толстой", "Антон Чехов", "Иван Тургенев"], answer: "Лев Толстой" },
+        { question: "Какой автор написал 'Гамлет'?", options: ["Уильям Шекспир", "Чарльз Диккенс", "Джейн Остин", "Марк Твен"], answer: "Уильям Шекспир" },
+        { question: "Как называется главный герой романа 'Преступление и наказание'?", options: ["Раскольников", "Карамазов", "Болконский", "Онегин"], answer: "Раскольников" },
+        { question: "Какой жанр произведения '1984' Джорджа Оруэлла?", options: ["Фэнтези", "Детектив", "Антиутопия", "Романтика"], answer: "Антиутопия" },
+        { question: "Кто написал 'Гордость и предубеждение'?", options: ["Шарлотта Бронте", "Джейн Остин", "Эмили Дикинсон", "Вирджиния Вулф"], answer: "Джейн Остин" },
+        { question: "Как называется первая книга о Гарри Поттере?", options: ["Философский камень", "Тайная комната", "Узник Азкабана", "Кубок огня"], answer: "Философский камень" },
+        { question: "Кто написал 'Убить пересмешника'?", options: ["Харпер Ли", "Эрнест Хемингуэй", "Фрэнсис Скотт Фицджеральд", "Джон Стейнбек"], answer: "Харпер Ли" },
+        { question: "Какой поэт написал 'Евгений Онегин'?", options: ["Александр Пушкин", "Михаил Лермонтов", "Федор Тютчев", "Анна Ахматова"], answer: "Александр Пушкин" },
+        { question: "В каком веке жил Уильям Шекспир?", options: ["16-17", "17-18", "18-19", "19-20"], answer: "16-17" },
+        { question: "Кто написал 'Маленький принц'?", options: ["Антуан де Сент-Экзюпери", "Жюль Верн", "Виктор Гюго", "Александр Дюма"], answer: "Антуан де Сент-Экзюпери" }
+      ],
+      movies: [
+        { question: "Кто снял фильм 'Титаник'?", options: ["Стивен Спилберг", "Джеймс Кэмерон", "Кристофер Нолан", "Мартин Скорсезе"], answer: "Джеймс Кэмерон" },
+        { question: "Какой фильм получил Оскар за лучший фильм в 1994 году?", options: ["Форрест Гамп", "Криминальное чтиво", "Список Шиндлера", "Скорость"], answer: "Форрест Гамп" },
+        { question: "Кто сыграл главную роль в фильме 'Начало'?", options: ["Леонардо ДиКаприо", "Брэд Питт", "Том Хэнкс", "Джонни Депп"], answer: "Леонардо ДиКаприо" },
+        { question: "В каком году вышел первый фильм 'Звездные войны'?", options: ["1977", "1980", "1973", "1983"], answer: "1977" },
+        { question: "Как называется волшебный мир в фильмах о Гарри Поттере?", options: ["Нарния", "Хогвартс", "Средиземье", "Оз"], answer: "Хогвартс" },
+        { question: "Кто снял фильм 'Гражданин Кейн'?", options: ["Орсон Уэллс", "Альфред Хичкок", "Фрэнк Капра", "Стэнли Кубрик"], answer: "Орсон Уэллс" },
+        { question: "Какой фильм является самым кассовым за всё время?", options: ["Аватар", "Мстители: Финал", "Титаник", "Звездные войны: Пробуждение силы"], answer: "Аватар" },
+        { question: "Кто сыграл Джокера в фильме 'Темный рыцарь'?", options: ["Хоакин Феникс", "Хит Леджер", "Джек Николсон", "Джаред Лето"], answer: "Хит Леджер" },
+        { question: "Какой режиссер снял 'Бегущий по лезвию 2049'?", options: ["Ридли Скотт", "Дени Вильнёв", "Дэвид Финчер", "Кристофер Нолан"], answer: "Дени Вильнёв" },
+        { question: "Как называется корабль в фильме 'Пираты Карибского моря'?", options: ["Черная жемчужина", "Летучий голландец", "Месть королевы Анны", "Энтерпрайз"], answer: "Черная жемчужина" }
+      ]
+    };
+
+    let currentCategory = null;
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let selectedAnswer = null;
+
+    function startQuiz(category) {
+      currentCategory = category;
+      currentQuestionIndex = 0;
+      score = 0;
+      selectedAnswer = null;
+      document.getElementById('category-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      document.getElementById('category-title').textContent = `Категория: ${category.charAt(0).toUpperCase() + category.slice(1)}`;
+      document.getElementById('score').textContent = score;
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const question = questions[currentCategory][currentQuestionIndex];
+      document.getElementById('progress').textContent = `Вопрос ${currentQuestionIndex + 1} из 10`;
+      document.getElementById('question-text').textContent = question.question;
+      const optionsDiv = document.getElementById('options');
+      optionsDiv.innerHTML = '';
+      question.options.forEach(option => {
+        const button = document.createElement('button');
+        button.textContent = option;
+        button.className = 'bg-gradient-to-r from-gray-100 to-gray-200 py-3 px-6 rounded-lg shadow-md hover:from-gray-200 hover:to-gray-300 transform hover:scale-105 transition-all duration-300 w-full text-left';
+        button.onclick = () => selectAnswer(option, button);
+        optionsDiv.appendChild(button);
+      });
+      document.querySelector('button[onclick="nextQuestion()"]').disabled = true;
+    }
+
+    function selectAnswer(answer, button) {
+      selectedAnswer = answer;
+      const buttons = document.querySelectorAll('#options button');
+      buttons.forEach(btn => {
+        btn.classList.remove('bg-gradient-to-r', 'from-blue-500', 'to-blue-700', 'text-white');
+        btn.disabled = false;
+      });
+      button.classList.add('bg-gradient-to-r', 'from-blue-500', 'to-blue-700', 'text-white');
+      button.disabled = true;
+      document.querySelector('button[onclick="nextQuestion()"]').disabled = false;
+    }
+
+    function nextQuestion() {
+      if (selectedAnswer === questions[currentCategory][currentQuestionIndex].answer) {
+        score++;
+        document.getElementById('score').textContent = score;
+      }
+      currentQuestionIndex++;
+      if (currentQuestionIndex < 10) {
+        selectedAnswer = null;
+        loadQuestion();
+        document.querySelector('button[onclick="nextQuestion()"]').disabled = true;
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+      document.getElementById('result-text').textContent = `Вы набрали ${score} из 10 баллов!`;
+    }
+
+    function restartQuiz() {
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('category-screen').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
